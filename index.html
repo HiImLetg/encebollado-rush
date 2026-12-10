@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#173e3c">
+    <meta name="description" content="Un juego de cocina contrarreloj ambientado en Manta, Ecuador.">
+    <link rel="icon" type="image/png" href="/sprites/fish.png">
+    <title>Encebollado Rush</title>
+  </head>
+  <body>
+    <header class="top">
+      <div class="top-inner">
+        <a class="brand" href="#kitchen"><img src="/sprites/fish.png" alt="">Encebollado Rush</a>
+        <nav aria-label="Juego">
+          <a href="#kitchen">Cocina</a>
+          <a href="#upgrades">Mejoras</a>
+          <a href="#shop">Tienda</a>
+          <a href="#ranking">Ranking</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="kitchen">
+      <section class="hero" aria-labelledby="title">
+        <div class="intro">
+          <h1 id="title">Encebollado<br><em>Rush</em></h1>
+          <p>Estás al mando de un puesto en Manta. Pica, sirve y entrega tantos encebollados como puedas en 60 segundos.</p>
+          <form id="login" hidden>
+            <label for="nickname">Tu apodo</label>
+            <div class="form-line">
+              <input id="nickname" name="nickname" maxlength="24" required placeholder="Ej. La de Tarqui">
+              <button type="submit" class="primary">Entrar a la cocina</button>
+            </div>
+          </form>
+          <div id="player" hidden>
+            <div class="player-line"><strong id="player-name"></strong><span id="balance"></span></div>
+            <button id="start" class="primary" type="button">Jugar ronda</button>
+          </div>
+          <p id="account-status" class="feedback" role="status">Conectando con la cocina…</p>
+        </div>
+        <img class="signature" src="/sprites/signature-bowl.png" alt="Encebollado de albacora con limón y chifles" width="360" height="360">
+      </section>
+
+      <section id="board" class="board" aria-labelledby="board-title">
+        <div class="board-head">
+          <h2 id="board-title">La cocina</h2>
+          <dl class="stats">
+            <div><dt>Tiempo</dt><dd id="time">60 s</dd></div>
+            <div><dt>Bonus</dt><dd id="bonus">+0,0 s</dd></div>
+            <div><dt>Platos</dt><dd id="plates">0</dd></div>
+          </dl>
+        </div>
+        <progress id="bonus-bar" max="30000" value="0" aria-label="Tiempo extra ganado"></progress>
+        <div class="stations">
+          <div class="prep">
+            <button type="button" data-action="onion" disabled><img width="112" height="126" src="/sprites/onion.png" alt=""><span>Cebolla</span><small>0 / 5</small></button>
+            <button type="button" data-action="yuca" disabled><img width="112" height="126" src="/sprites/yuca.png" alt=""><span>Yuca</span><small>0 / 5</small></button>
+            <button type="button" data-action="fish" disabled><img width="112" height="126" src="/sprites/fish.png" alt=""><span>Albacora</span><small>0 / 6</small></button>
+          </div>
+          <div class="plate">
+            <img id="current-bowl" width="144" height="144" src="/sprites/bowl-0.png" alt="">
+            <div class="plate-actions">
+              <button type="button" data-action="broth" disabled>Poner caldo</button>
+              <button type="button" data-action="serve" class="primary" disabled>Entregar plato</button>
+            </div>
+          </div>
+        </div>
+        <p id="game-status" class="feedback" role="status">Elige un apodo para empezar.</p>
+        <button id="retry" class="primary" type="button" hidden>Reintentar guardar</button>
+      </section>
+
+      <div class="market">
+        <section id="upgrades" aria-labelledby="upgrades-title">
+          <h2 id="upgrades-title">Mejoras</h2>
+          <ul data-catalog="upgrades" class="items"></ul>
+        </section>
+        <section id="shop" aria-labelledby="shop-title">
+          <h2 id="shop-title">Tienda</h2>
+          <p id="quality"></p>
+          <ul data-catalog="shop" class="items"></ul>
+        </section>
+        <p id="purchase-status" class="feedback" role="status"></p>
+      </div>
+
+      <section id="ranking" class="ranking" aria-labelledby="ranking-title">
+        <h2 id="ranking-title">Ranking global</h2>
+        <p>Los diez mejores por platos servidos en una ronda.</p>
+        <p id="ranking-status" role="status">Cargando ranking…</p>
+        <ol id="leaderboard"></ol>
+      </section>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

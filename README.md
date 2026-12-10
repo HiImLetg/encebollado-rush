@@ -22,4 +22,12 @@ El cierre usa la hora del servidor, limita el juego a 90 s con 5 s de margen de 
 
 ## Integraciones
 
-Cada integración va en una rama, con commit y push. Se abre un pull request a `main` y se fusiona cuando pasan las verificaciones. El destino previsto para el frontend estático es Netlify.
+Cada integración va en una rama, con commit y push. Se abre un pull request a `main` y se fusiona cuando pasan las verificaciones. El frontend estático se despliega en Vercel.
+
+## Desarrollo web
+
+1. Ejecuta `npm ci`.
+2. Copia `.env.example` a `.env.local` y configura la URL y la clave pública del proyecto.
+3. Ejecuta `npm run dev`. Usa `npm run build` para generar `dist/`.
+
+En Vercel, usa el preset Vite y configura las mismas variables `VITE_` para las compilaciones del proyecto.
