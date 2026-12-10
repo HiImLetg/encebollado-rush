@@ -163,7 +163,10 @@ async function buy(id) {
     profile = result.profile;
     openedBox = id === 'fish_box';
     void playSound(openedBox ? 'fish-box' : id === 'chifle' ? 'chifle' : 'purchase');
-    if (openedBox && oldTier < 4 && profile.fish_tier === 4) void playSound('rare-voice', { group: 'voice' });
+    if (openedBox && oldTier < 4 && profile.fish_tier === 4) {
+      void playSound('rare');
+      void playSound('rare-voice', { group: 'voice' });
+    }
     showPlayer();
     purchaseStatus.textContent = result.message;
   } catch {
@@ -222,6 +225,7 @@ async function closeRound() {
   clearInterval(timer);
   if (wasActive) {
     endAudioRound();
+    void playSound('round-end');
     void playSound('end-voice', { group: 'voice' });
   }
   retry.hidden = true;
@@ -330,10 +334,12 @@ for (const [action, button] of Object.entries(controls)) {
       rewardCoin.hidden = false;
       showReward(rewardCoin, event.detail > 0);
       void playSound('serve');
+      void playSound('bonus', { duration: 0.3 });
       if (round.plates % 5 === 0) void playSound('serve-voice', { group: 'voice' });
       else void playSound('happy', { group: 'reaction', duration: 0.42 });
     } else if (action === 'broth') {
       pouredAt = Date.now();
+      void playSound('tap', { duration: 0.25 });
     } else {
       selected = ingredients.indexOf(action);
       updateCutStage();
