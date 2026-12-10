@@ -91,6 +91,21 @@ button:disabled { cursor: default; }
   color: #fff7e5;
 }
 .board-head h2 { margin-bottom: .35rem; font-size: 1.4rem; }
+.board-heading { display: flex; align-items: center; justify-content: space-between; gap: .4rem; margin-bottom: .3rem; }
+.chef-picker { display: flex; align-items: center; margin: 0; font-size: .72rem; gap: .2rem; }
+.chef-picker img { width: 2.6rem; height: auto; }
+.chef-picker span { display: flex; align-items: center; gap: .25rem; }
+.chef-picker select {
+  min-height: 44px;
+  max-width: 6rem;
+  padding: 0 .2rem;
+  font: inherit;
+  color: #35230e;
+  background: #f4bd58;
+  border: 1px solid #85531a;
+  border-radius: .35rem;
+}
+.chef-title { font-family: Georgia, serif; font-size: 1.4rem; margin: 1.3rem 0 .35rem; }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 0 .35rem; gap: .5rem; font-variant-numeric: tabular-nums; }
 dt { font-size: .75rem; font-weight: 700; }
 dd { margin: .05rem 0 0; font-size: 1.2rem; font-weight: 850; }

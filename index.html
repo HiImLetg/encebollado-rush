@@ -47,7 +47,13 @@
 
       <section id="board" class="board" data-screen="kitchen" aria-labelledby="board-title" tabindex="-1">
         <div class="board-head">
-          <h2 id="board-title">La cocina</h2>
+          <div class="board-heading">
+            <h2 id="board-title">La cocina</h2>
+            <label class="chef-picker">
+              <img id="chef-portrait" src="/img/chefs/chef-white.png" width="128" height="144" alt="">
+              <span>Chef<select id="chef-select"></select></span>
+            </label>
+          </div>
           <dl class="stats">
             <div><dt>Tiempo</dt><dd id="time">15,0 s</dd></div>
             <div><dt>Platos</dt><dd id="plates">0</dd></div>
@@ -130,6 +136,8 @@
           <h2 id="shop-title">Tienda</h2>
           <p id="quality"></p>
           <ul data-catalog="shop" class="items"></ul>
+          <h3 class="chef-title">Chefs</h3>
+          <ul id="chef-catalog" class="items"></ul>
         </section>
         <p id="purchase-status" class="feedback" role="status"></p>
       </div>

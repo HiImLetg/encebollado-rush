@@ -3,6 +3,7 @@ import { flyIngredient, ingredientFrame, preloadCutSprites, showReward, swingKni
 import { endAudioRound, playSound, setupAudioButton, startAudioRound, unlockAudio } from './audio.js';
 import { configured, finishRun, startRun } from './api.js';
 import { currentPlayer, login } from './auth.js';
+import { renderChefs } from './chefs.js';
 import { ingredients, Round } from './game.js';
 import { displayLeaderboard } from './leaderboard.js';
 import { catalogs, fishNames, purchase } from './shop.js';
@@ -100,6 +101,7 @@ function clearSave() {
 }
 
 function showPlayer() {
+  renderChefs(profile);
   form.hidden = true;
   byId('player').hidden = false;
   byId('player-name').textContent = profile.nickname;
@@ -425,6 +427,7 @@ async function init() {
 }
 
 setupAudioButton(byId('sound-toggle'));
+renderChefs();
 window.addEventListener('hashchange', renderScreen);
 renderScreen();
 void init();
