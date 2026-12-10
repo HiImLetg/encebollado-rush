@@ -112,7 +112,15 @@
         <button id="retry" class="primary" type="button" hidden>Reintentar guardar</button>
       </section>
 
-
+      <dialog id="tutorial" class="tutorial" aria-labelledby="tutorial-title">
+        <h2 id="tutorial-title">Cómo jugar</h2>
+        <button id="tutorial-start" class="tutorial-start" type="button">
+          <img src="/img/tutorial.jpg" loading="lazy" alt="1. Pica cebolla, yuca y albacora. 2. Sirve el caldo. 3. Entrega el encebollado al cliente." width="1512" height="2688">
+          <span>Toca para empezar</span>
+        </button>
+        <p id="tutorial-status" class="feedback" role="status"></p>
+        <button id="tutorial-close" type="button">Volver</button>
+      </dialog>
       <div class="market">
         <section id="upgrades" aria-labelledby="upgrades-title">
           <h2 id="upgrades-title">Mejoras</h2>

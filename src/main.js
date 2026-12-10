@@ -15,6 +15,11 @@ const bowlCuts = [...board.querySelectorAll('.bowl-cut')];
 const cutIngredient = byId('cut-ingredient');
 const cutKnife = byId('cut-knife');
 const rewardCoin = byId('reward-coin');
+const tutorial = byId('tutorial');
+const tutorialStart = byId('tutorial-start');
+const tutorialClose = byId('tutorial-close');
+const tutorialStatus = byId('tutorial-status');
+const tutorialKey = 'encebollado.tutorial-seen';
 const startButton = byId('start');
 const status = byId('game-status');
 const accountStatus = byId('account-status');
@@ -39,7 +44,9 @@ let deliveredAt = -Infinity;
 let pouredAt = -Infinity;
 let openedBox = false;
 let selected = null;
+let tutorialSeen = false;
 let preloaded;
+try { tutorialSeen = localStorage.getItem(tutorialKey) === '1'; } catch {}
 
 function updateText(element, value) {
   if (element.textContent !== value) element.textContent = value;
@@ -275,17 +282,25 @@ async function play() {
   busy = true;
   updateLocks();
   status.textContent = 'Preparando la ronda…';
+  tutorialStart.disabled = true;
+  tutorialClose.disabled = true;
+  tutorialStatus.textContent = 'Preparando la ronda…';
   try {
     const serverSettings = await startRun();
     const saved = readSave();
     resumeRun(serverSettings, saved?.state.id === serverSettings.run_id ? saved.state : null);
+    if (tutorial.open) tutorial.close();
+    tutorialSeen = true;
+    try { localStorage.setItem(tutorialKey, '1'); } catch {}
     board.focus({ preventScroll: true });
     board.scrollIntoView({ block: 'start' });
   } catch {
-    status.textContent = 'No se pudo empezar. Revisa tu conexión y vuelve a intentar.';
+    status.textContent = tutorialStatus.textContent = 'No se pudo empezar. Revisa tu conexión y vuelve a intentar.';
   } finally {
     busy = false;
     updateLocks();
+    tutorialStart.disabled = false;
+    tutorialClose.disabled = false;
     if (active && !round.remaining()) frame();
   }
 }
@@ -345,8 +360,24 @@ form.addEventListener('submit', async event => {
 
 startButton.addEventListener('click', () => {
   preloaded ??= preloadCutSprites();
-  void play();
-});retry.addEventListener('click', closeRound);
+  if (tutorialSeen) {
+    void play();
+    return;
+  }
+  tutorialStatus.textContent = 'Cargando la guía…';
+  tutorialStart.disabled = true;
+  tutorial.showModal();
+  void Promise.allSettled([preloaded, tutorialStart.querySelector('img').decode()]).then(() => {
+    if (!tutorial.open) return;
+    tutorialStatus.textContent = '';
+    tutorialStart.disabled = false;
+    tutorialStart.focus({ preventScroll: true });
+  });
+});
+tutorialStart.addEventListener('click', play);
+tutorialClose.addEventListener('click', () => tutorial.close());
+tutorial.addEventListener('cancel', event => { if (busy) event.preventDefault(); });
+retry.addEventListener('click', closeRound);
 
 async function init() {
   renderCatalogs();
