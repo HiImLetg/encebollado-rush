@@ -1,5 +1,5 @@
 import './styles.css';
-import { flyIngredient, ingredientFrame, preloadCutSprites, showReward, swingKnife } from './cut-visuals.js';
+import { cutImpact, flyIngredient, ingredientFrame, preloadCutSprites, showReward, swingKnife } from './cut-visuals.js';
 import { endAudioRound, playSound, setupAudioButton, startAudioRound, unlockAudio } from './audio.js';
 import { configured, finishRun, startRun } from './api.js';
 import { currentPlayer, login } from './auth.js';
@@ -11,16 +11,24 @@ import { catalogs, fishNames, purchase } from './shop.js';
 const byId = id => document.getElementById(id);
 const form = byId('login');
 const board = byId('board');
+const countdown = byId('countdown');
+const countdownValue = byId('countdown-value');
+const timeDisplay = byId('time');
 const bowl = byId('current-bowl');
 const bowlCuts = [...board.querySelectorAll('.bowl-cut')];
 const cutIngredient = byId('cut-ingredient');
+const cutTarget = byId('cut-target');
+const cutStage = byId('cut-stage');
 const cutKnife = byId('cut-knife');
 const rewardCoin = byId('reward-coin');
+const comboDisplay = byId('combo');
+const comboWindow = 6000;
 const tutorial = byId('tutorial');
 const tutorialStart = byId('tutorial-start');
 const tutorialClose = byId('tutorial-close');
 const tutorialStatus = byId('tutorial-status');
 const tutorialKey = 'encebollado.tutorial-seen';
+const resultDialog = byId('round-result');
 const startButton = byId('start');
 const status = byId('game-status');
 const accountStatus = byId('account-status');
@@ -45,6 +53,7 @@ let busy = false;
 let active = false;
 let refreshRanking;
 let deliveredAt = -Infinity;
+let combo = 0;
 let pouredAt = -Infinity;
 let openedBox = false;
 let selected = null;
@@ -186,11 +195,14 @@ async function buy(id) {
 }
 
 function renderRound(now = Date.now()) {
-  updateText(byId('time'), `${formatter.format(Math.ceil(round.remaining(now) / 100) / 10)} s`);
+  const remaining = round.remaining(now);
+  updateText(timeDisplay, `${formatter.format(Math.ceil(remaining / 100) / 10)} s`);
+  timeDisplay.classList.toggle('time-urgent', active && remaining <= 5000);
   updateText(byId('bonus'), `+${formatter.format(round.bonus / 1000)} s`);
   byId('bonus-bar').value = round.bonus;
   updateText(byId('plates'), String(round.plates));
   updateText(byId('round-coins'), String(profile.coins + round.estimatedCoins()));
+  cutTarget.disabled = !active;
   prep.forEach(({ button, sprite, count, progress }, index) => {
     const cut = Math.floor(round.cuts[index]);
     const done = cut >= round.targets[index];
@@ -205,6 +217,7 @@ function renderRound(now = Date.now()) {
   controls.broth.disabled = !active || !round.ready || round.broth;
   controls.serve.disabled = !active || !round.broth;
   const celebrating = now - deliveredAt < 660;
+  comboDisplay.hidden = !active || combo < 2 || now - deliveredAt >= comboWindow;
   const pouring = now - pouredAt < 240;
   const customerIndex = (celebrating ? round.plates - 1 : round.plates) % 4;
   rewardCoin.hidden = !celebrating;
@@ -237,11 +250,15 @@ async function closeRound() {
   status.textContent = 'Guardando resultado…';
   try {
     const result = await finishRun(round.id, round.plates);
+    byId('result-plates').textContent = String(round.plates);
+    byId('result-coins').textContent = '+' + result.coins_earned;
+    byId('result-best').textContent = String(result.personal_best);
     profile = { ...profile, coins: result.coins };
     clearSave();
     status.textContent = `Ronda cerrada. +${result.coins_earned} monedas · Récord personal: ${result.personal_best} platos.`;
     round = null;
     showPlayer();
+    resultDialog.showModal();
     refreshRanking?.();
   } catch (error) {
     if (error.message === 'invalid_run' || error.message === 'run_already_finished') {
@@ -261,11 +278,12 @@ async function closeRound() {
 function updateCutStage() {
   if (selected === null) return;
   const amount = round.cuts[selected] / round.targets[selected];
-  cutIngredient.hidden = false;
+  cutTarget.hidden = false;
+  cutTarget.setAttribute('aria-label', 'Cortar ' + prep[selected].button.querySelector('span').textContent.toLowerCase() + ' en la tabla');
   setSprite(cutIngredient, ingredientFrame(ingredients[selected], Math.floor(amount * 3)));
   if (amount >= 1) {
     flyIngredient(cutIngredient, bowl);
-    cutIngredient.hidden = true;
+    cutTarget.hidden = true;
     selected = null;
   }
 }
@@ -285,10 +303,11 @@ function resumeRun(serverSettings, saved, receivedAt) {
   settings = serverSettings;
   round = new Round(settings, saved, receivedAt);
   selected = Number.isInteger(saved?.selected) && ingredients[saved.selected] ? saved.selected : null;
-  cutIngredient.hidden = true;
+  cutTarget.hidden = true;
   profile = { ...profile, chifle: false };
   active = true;
   deliveredAt = -Infinity;
+  combo = 0;
   pouredAt = -Infinity;
   startAudioRound();
   saveRound();
@@ -302,23 +321,34 @@ async function play() {
   unlockAudio();
   busy = true;
   updateLocks();
+  const fromTutorial = tutorial.open;
+  if (fromTutorial) tutorial.close();
+  board.focus({ preventScroll: true });
+  board.scrollIntoView({ block: 'start' });
   status.textContent = 'Preparando la ronda…';
   tutorialStart.disabled = true;
   tutorialClose.disabled = true;
   tutorialStatus.textContent = 'Preparando la ronda…';
   try {
+    countdown.hidden = false;
+    for (const value of [3, 2, 1]) {
+      countdownValue.textContent = String(value);
+      await new Promise(resolve => setTimeout(resolve, 1000));
+    }
+    countdownValue.textContent = '¡Ya!';
     const serverSettings = await startRun();
     const receivedAt = Date.now();
     const saved = readSave();
     resumeRun(serverSettings, saved?.state.id === serverSettings.run_id ? saved.state : null, receivedAt);
-    if (tutorial.open) tutorial.close();
     tutorialSeen = true;
     try { localStorage.setItem(tutorialKey, '1'); } catch {}
     board.focus({ preventScroll: true });
     board.scrollIntoView({ block: 'start' });
   } catch {
     status.textContent = tutorialStatus.textContent = 'No se pudo empezar. Revisa tu conexión y vuelve a intentar.';
+    if (fromTutorial) tutorial.showModal();
   } finally {
+    countdown.hidden = true;
     busy = false;
     updateLocks();
     tutorialStart.disabled = false;
@@ -327,12 +357,14 @@ async function play() {
   }
 }
 
-for (const [action, button] of Object.entries(controls)) {
-  button.addEventListener('click', event => {
+function act(action, event) {
     if (!active || !round.act(action)) return;
     unlockAudio();
     if (action === 'serve') {
-      deliveredAt = Date.now();
+      const servedAt = Date.now();
+      combo = servedAt - deliveredAt < comboWindow ? combo + 1 : 1;
+      deliveredAt = servedAt;
+      updateText(comboDisplay, 'Combo ×' + combo);
       byId('reward-amount').textContent = '+' + (round.estimatedCoins() - round.estimatedCoins(round.plates - 1));
       rewardCoin.hidden = false;
       showReward(rewardCoin, event.detail > 0);
@@ -347,14 +379,20 @@ for (const [action, button] of Object.entries(controls)) {
       selected = ingredients.indexOf(action);
       updateCutStage();
       swingKnife(cutKnife);
+      cutImpact(cutStage, action);
       const cutSound = settings.knife_big ? 'knife-big' : settings.knife_sharp ? 'knife-sharp' : action;
       void playSound(cutSound, { group: 'cut', duration: 0.25 });
     }
     saveRound();
     renderRound();
-  });
 }
 
+for (const [action, button] of Object.entries(controls)) {
+  button.addEventListener('click', event => act(action, event));
+}
+cutTarget.addEventListener('click', event => {
+  if (selected !== null) act(ingredients[selected], event);
+});
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && round) saveRound();
   if (!document.hidden && active) frame();
@@ -402,6 +440,15 @@ tutorialStart.addEventListener('click', play);
 tutorialClose.addEventListener('click', () => tutorial.close());
 tutorial.addEventListener('cancel', event => { if (busy) event.preventDefault(); });
 retry.addEventListener('click', closeRound);
+byId('result-replay').addEventListener('click', () => {
+  resultDialog.close();
+  void play();
+});
+byId('result-ranking').addEventListener('click', () => {
+  resultDialog.close();
+  if (location.hash !== '#ranking') location.hash = 'ranking';
+  else byId('ranking').scrollIntoView({ block: 'start' });
+});
 
 async function init() {
   renderCatalogs();

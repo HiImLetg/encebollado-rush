@@ -4,7 +4,7 @@ export const fishNames = ['Albacora común', 'Albacora fresca', 'Albacora premiu
 
 export const catalogs = {
   upgrades: [
-    { id: 'knife_sharp', sprite: 'knife-sharp', name: 'Cuchillo afilado', description: 'Reduce los puntos que requiere cada ingrediente.', price: 120, owned: p => p.knife_sharp },
+    { id: 'knife_sharp', sprite: 'knife-sharp', name: 'Cuchillo afilado', description: 'Reduce los puntos que requiere cada ingrediente.', price: 30, owned: p => p.knife_sharp },
     { id: 'knife_big', sprite: 'knife-big', name: 'Cuchillo grande', description: 'Suma dos puntos por corte.', price: 250, owned: p => p.knife_big },
     { id: 'auto_cut', sprite: 'knife-basic', name: 'Corte automático', description: 'Avanza cuatro puntos por segundo. Requiere ambos cuchillos.', price: 600, owned: p => p.auto_cut, available: p => p.knife_sharp && p.knife_big }
   ],

@@ -65,8 +65,10 @@
         <div class="stations">
           <section class="station cutting-station" aria-labelledby="cutting-title">
             <h3 id="cutting-title">Tabla de picar</h3>
-            <div class="cut-stage" aria-hidden="true">
-              <img id="cut-ingredient" width="112" height="126" alt="" hidden>
+            <div id="cut-stage" class="cut-stage">
+              <button id="cut-target" type="button" aria-label="Cortar ingrediente" hidden>
+                <img id="cut-ingredient" width="112" height="126" alt="">
+              </button>
               <img id="cut-knife" src="/img/knives/knife-basic.png" width="96" height="96" alt="">
             </div>
             <div class="prep">
@@ -104,7 +106,10 @@
             <button type="button" data-action="broth" class="primary" disabled>Poner caldo</button>
           </section>
           <section class="station counter" aria-labelledby="serve-title">
-            <h3 id="serve-title">Cliente</h3>
+            <div>
+              <h3 id="serve-title">Cliente</h3>
+              <span class="combo" id="combo" hidden></span>
+            </div>
             <div class="station-sprites">
               <img id="customer" src="/img/customers/customer-0.png" width="96" height="108" alt="">
               <span id="reward-coin" class="reward-coin" aria-hidden="true" hidden>
@@ -116,17 +121,31 @@
         </div>
         <p id="game-status" class="feedback" role="status">Elige un apodo para empezar.</p>
         <button id="retry" class="primary" type="button" hidden>Reintentar guardar</button>
+        <div id="countdown" class="countdown" role="status" hidden><strong id="countdown-value"></strong></div>
       </section>
 
       <dialog id="tutorial" class="tutorial" aria-labelledby="tutorial-title">
         <h2 id="tutorial-title">Cómo jugar</h2>
         <button id="tutorial-start" class="tutorial-start" type="button">
-          <img src="/img/tutorial.jpg" loading="lazy" alt="1. Pica cebolla, yuca y albacora. 2. Sirve el caldo. 3. Entrega el encebollado al cliente." width="1512" height="2688">
+          <img src="/img/tutorial.jpg" loading="lazy" alt="1. Pica cebolla, yuca y albacora. 2. Sirve el caldo. 3. Entrega el encebollado al cliente." width="768" height="1366">
           <span>Toca para empezar</span>
         </button>
         <p id="tutorial-status" class="feedback" role="status"></p>
         <button id="tutorial-close" type="button">Volver</button>
       </dialog>
+      <dialog id="round-result" class="tutorial round-result" aria-labelledby="result-title">
+        <h2 id="result-title">¡Ronda terminada!</h2>
+        <dl class="result-stats">
+          <div><dt>Platos</dt><dd id="result-plates"></dd></div>
+          <div><dt>Monedas ganadas</dt><dd id="result-coins"></dd></div>
+          <div><dt>Récord personal</dt><dd id="result-best"></dd></div>
+        </dl>
+        <div class="result-actions">
+          <button id="result-replay" class="primary" type="button" autofocus>Otra vez</button>
+          <button id="result-ranking" type="button">Ver ranking</button>
+        </div>
+      </dialog>
+
       <div class="market" data-screen="upgrades shop" hidden>
         <section id="upgrades" aria-labelledby="upgrades-title" hidden>
           <h2 id="upgrades-title">Mejoras</h2>
