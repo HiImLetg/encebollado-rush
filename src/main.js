@@ -21,6 +21,7 @@ const tutorialStart = byId('tutorial-start');
 const tutorialClose = byId('tutorial-close');
 const tutorialStatus = byId('tutorial-status');
 const tutorialKey = 'encebollado.tutorial-seen';
+const resultDialog = byId('round-result');
 const startButton = byId('start');
 const status = byId('game-status');
 const accountStatus = byId('account-status');
@@ -237,11 +238,15 @@ async function closeRound() {
   status.textContent = 'Guardando resultado…';
   try {
     const result = await finishRun(round.id, round.plates);
+    byId('result-plates').textContent = String(round.plates);
+    byId('result-coins').textContent = '+' + result.coins_earned;
+    byId('result-best').textContent = String(result.personal_best);
     profile = { ...profile, coins: result.coins };
     clearSave();
     status.textContent = `Ronda cerrada. +${result.coins_earned} monedas · Récord personal: ${result.personal_best} platos.`;
     round = null;
     showPlayer();
+    resultDialog.showModal();
     refreshRanking?.();
   } catch (error) {
     if (error.message === 'invalid_run' || error.message === 'run_already_finished') {
@@ -402,6 +407,15 @@ tutorialStart.addEventListener('click', play);
 tutorialClose.addEventListener('click', () => tutorial.close());
 tutorial.addEventListener('cancel', event => { if (busy) event.preventDefault(); });
 retry.addEventListener('click', closeRound);
+byId('result-replay').addEventListener('click', () => {
+  resultDialog.close();
+  void play();
+});
+byId('result-ranking').addEventListener('click', () => {
+  resultDialog.close();
+  if (location.hash !== '#ranking') location.hash = 'ranking';
+  else byId('ranking').scrollIntoView({ block: 'start' });
+});
 
 async function init() {
   renderCatalogs();

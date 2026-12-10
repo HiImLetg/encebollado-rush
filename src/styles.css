@@ -191,6 +191,15 @@ progress::-moz-progress-bar { background: #9b4028; }
 .tutorial .feedback { margin: .25rem 0; }
 .tutorial .feedback:empty { display: none; }
 #tutorial-close { min-height: 44px; margin-top: .25rem; }
+.round-result { padding: 1.2rem .75rem .9rem; }
+.round-result h2 { font-size: clamp(1.6rem, 7vw, 2.2rem); }
+.result-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .3rem; margin: .95rem 0; }
+.result-stats div { padding: .5rem .25rem; border: 1px solid #ac7942; border-radius: .45rem; background: #fff1cd; }
+.result-stats dt { min-height: 2.5em; }
+.result-stats dd { color: #813c25; font-size: clamp(1.35rem, 6vw, 2rem); font-variant-numeric: tabular-nums; }
+.result-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.result-actions button { flex: 1 1 7rem; }
+.result-actions .primary { background: #f4bd58; border-color: #85531a; color: #35230e; }
 .market { width: min(100%, 32rem); margin-inline: auto; padding: 1.6rem 0 1.1rem; }
 .items { padding: 0; margin: .6rem 0 0; list-style: none; }
 .items li { display: flex; justify-content: space-between; align-items: center; gap: .7rem; padding: .7rem 0; border-bottom: 1px solid #dbc7a4; }

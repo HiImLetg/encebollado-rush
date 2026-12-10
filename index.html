@@ -127,6 +127,19 @@
         <p id="tutorial-status" class="feedback" role="status"></p>
         <button id="tutorial-close" type="button">Volver</button>
       </dialog>
+      <dialog id="round-result" class="tutorial round-result" aria-labelledby="result-title">
+        <h2 id="result-title">¡Ronda terminada!</h2>
+        <dl class="result-stats">
+          <div><dt>Platos</dt><dd id="result-plates"></dd></div>
+          <div><dt>Monedas ganadas</dt><dd id="result-coins"></dd></div>
+          <div><dt>Récord personal</dt><dd id="result-best"></dd></div>
+        </dl>
+        <div class="result-actions">
+          <button id="result-replay" class="primary" type="button" autofocus>Otra vez</button>
+          <button id="result-ranking" type="button">Ver ranking</button>
+        </div>
+      </dialog>
+
       <div class="market" data-screen="upgrades shop" hidden>
         <section id="upgrades" aria-labelledby="upgrades-title" hidden>
           <h2 id="upgrades-title">Mejoras</h2>
