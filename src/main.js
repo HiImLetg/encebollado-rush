@@ -1,4 +1,5 @@
 import './styles.css';
+import { flyIngredient, ingredientFrame, preloadCutSprites, showReward, swingKnife } from './cut-visuals.js';
 import { endAudioRound, playSound, setupAudioButton, startAudioRound, unlockAudio } from './audio.js';
 import { configured, finishRun, startRun } from './api.js';
 import { currentPlayer, login } from './auth.js';
@@ -9,6 +10,11 @@ import { catalogs, fishNames, purchase } from './shop.js';
 const byId = id => document.getElementById(id);
 const form = byId('login');
 const board = byId('board');
+const bowl = byId('current-bowl');
+const bowlCuts = [...board.querySelectorAll('.bowl-cut')];
+const cutIngredient = byId('cut-ingredient');
+const cutKnife = byId('cut-knife');
+const rewardCoin = byId('reward-coin');
 const startButton = byId('start');
 const status = byId('game-status');
 const accountStatus = byId('account-status');
@@ -18,7 +24,8 @@ const controls = Object.fromEntries([...board.querySelectorAll('[data-action]')]
 const prep = ingredients.map(name => ({
   button: controls[name],
   sprite: controls[name].querySelector('img'),
-  count: controls[name].querySelector('small')
+  count: controls[name].querySelector('small'),
+  progress: controls[name].parentElement.querySelector('progress')
 }));
 const formatter = new Intl.NumberFormat('es-EC', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 let profile;
@@ -31,6 +38,8 @@ let refreshRanking;
 let deliveredAt = -Infinity;
 let pouredAt = -Infinity;
 let openedBox = false;
+let selected = null;
+let preloaded;
 
 function updateText(element, value) {
   if (element.textContent !== value) element.textContent = value;
@@ -54,7 +63,7 @@ function readSave() {
 
 function saveRound() {
   try {
-    sessionStorage.setItem(cacheKey(), JSON.stringify({ settings, state: round.snapshot() }));
+    sessionStorage.setItem(cacheKey(), JSON.stringify({ settings, state: { ...round.snapshot(), selected } }));
   } catch {
     // Storage is optional when the browser restricts it.
   }
@@ -73,6 +82,7 @@ function showPlayer() {
   byId('player').hidden = false;
   byId('player-name').textContent = profile.nickname;
   byId('balance').textContent = `${profile.coins} monedas`;
+  byId('round-coins').textContent = String(profile.coins);
   byId('quality').textContent = `Pescado actual: ${fishNames[profile.fish_tier - 1]}`;
   accountStatus.textContent = '';
   updateLocks();
@@ -149,16 +159,20 @@ async function buy(id) {
 }
 
 function renderRound(now = Date.now()) {
-  updateText(byId('time'), `${Math.ceil(round.remaining(now) / 1000)} s`);
+  updateText(byId('time'), `${formatter.format(Math.ceil(round.remaining(now) / 100) / 10)} s`);
   updateText(byId('bonus'), `+${formatter.format(round.bonus / 1000)} s`);
   byId('bonus-bar').value = round.bonus;
   updateText(byId('plates'), String(round.plates));
-  prep.forEach(({ button, sprite, count }, index) => {
+  updateText(byId('round-coins'), String(profile.coins + round.estimatedCoins()));
+  prep.forEach(({ button, sprite, count, progress }, index) => {
     const cut = Math.floor(round.cuts[index]);
     const done = cut >= round.targets[index];
-    button.disabled = !active || done;
+    button.disabled = !active || done || (selected !== null && selected !== index);
     button.dataset.complete = String(done);
-    setSprite(sprite, `/img/ingredients/${ingredients[index]}${done ? '-cut' : ''}.png`);
+    button.dataset.selected = String(selected === index);
+    progress.max = round.targets[index];
+    progress.value = round.cuts[index];
+    setSprite(sprite, ingredientFrame(ingredients[index], Math.floor(round.cuts[index] / round.targets[index] * 3)));
     updateText(count, done ? 'Listo' : `${cut} / ${round.targets[index]}`);
   });
   controls.broth.disabled = !active || !round.ready || round.broth;
@@ -166,9 +180,16 @@ function renderRound(now = Date.now()) {
   const celebrating = now - deliveredAt < 660;
   const pouring = now - pouredAt < 240;
   const customerIndex = (celebrating ? round.plates - 1 : round.plates) % 4;
+  rewardCoin.hidden = !celebrating;
   setSprite(byId('customer'), `/img/customers/customer-${customerIndex}${celebrating ? '-happy' : ''}.png`);
-  setSprite(byId('current-bowl'), `/img/dishes/bowl-${round.broth ? (pouring ? 2 : 3) : round.ready ? 1 : 0}.png`);
-  if (active) updateText(status, round.broth ? 'El pedido está listo para entregar.' : round.ready ? 'Añade el caldo.' : 'Corta cebolla, yuca y albacora en cualquier orden.');
+  setSprite(bowl, `/img/dishes/bowl-${round.broth ? (pouring ? 2 : 3) : round.ready ? 1 : 0}.png`);
+  bowlCuts.forEach((sprite, index) => {
+    sprite.hidden = round.ready || round.cuts[index] < round.targets[index];
+  });
+  if (active) updateText(status, celebrating
+    ? 'Plato entregado. +0,1 s.'
+    : round.broth ? 'El pedido está listo para entregar.'
+      : round.ready ? 'Añade el caldo.' : 'Corta cebolla, yuca y albacora en cualquier orden.');
 }
 
 async function closeRound() {
@@ -209,9 +230,22 @@ async function closeRound() {
   }
 }
 
+function updateCutStage() {
+  if (selected === null) return;
+  const amount = round.cuts[selected] / round.targets[selected];
+  cutIngredient.hidden = false;
+  setSprite(cutIngredient, ingredientFrame(ingredients[selected], Math.floor(amount * 3)));
+  if (amount >= 1) {
+    flyIngredient(cutIngredient, bowl);
+    cutIngredient.hidden = true;
+    selected = null;
+  }
+}
+
 function frame() {
   const now = Date.now();
   round.tick(now);
+  updateCutStage();
   if (!round.remaining(now)) {
     void closeRound();
   } else {
@@ -222,6 +256,8 @@ function frame() {
 function resumeRun(serverSettings, saved) {
   settings = serverSettings;
   round = new Round(settings, saved);
+  selected = Number.isInteger(saved?.selected) && ingredients[saved.selected] ? saved.selected : null;
+  cutIngredient.hidden = true;
   profile = { ...profile, chifle: false };
   active = true;
   deliveredAt = -Infinity;
@@ -243,9 +279,10 @@ async function play() {
     const serverSettings = await startRun();
     const saved = readSave();
     resumeRun(serverSettings, saved?.state.id === serverSettings.run_id ? saved.state : null);
+    board.focus({ preventScroll: true });
     board.scrollIntoView({ block: 'start' });
   } catch {
-    status.textContent = 'No se pudo empezar la ronda. Comprueba tu conexión y vuelve a intentar.';
+    status.textContent = 'No se pudo empezar. Revisa tu conexión y vuelve a intentar.';
   } finally {
     busy = false;
     updateLocks();
@@ -254,17 +291,23 @@ async function play() {
 }
 
 for (const [action, button] of Object.entries(controls)) {
-  button.addEventListener('click', () => {
+  button.addEventListener('click', event => {
     if (!active || !round.act(action)) return;
     unlockAudio();
     if (action === 'serve') {
       deliveredAt = Date.now();
+      byId('reward-amount').textContent = '+' + (round.estimatedCoins() - round.estimatedCoins(round.plates - 1));
+      rewardCoin.hidden = false;
+      showReward(rewardCoin, event.detail > 0);
       void playSound('serve');
       if (round.plates % 5 === 0) void playSound('serve-voice', { group: 'voice' });
       else void playSound('happy', { group: 'reaction', duration: 0.42 });
     } else if (action === 'broth') {
       pouredAt = Date.now();
     } else {
+      selected = ingredients.indexOf(action);
+      updateCutStage();
+      swingKnife(cutKnife);
       const cutSound = settings.knife_big ? 'knife-big' : settings.knife_sharp ? 'knife-sharp' : action;
       void playSound(cutSound, { group: 'cut', duration: 0.25 });
     }
@@ -300,8 +343,10 @@ form.addEventListener('submit', async event => {
   }
 });
 
-startButton.addEventListener('click', play);
-retry.addEventListener('click', closeRound);
+startButton.addEventListener('click', () => {
+  preloaded ??= preloadCutSprites();
+  void play();
+});retry.addEventListener('click', closeRound);
 
 async function init() {
   renderCatalogs();
