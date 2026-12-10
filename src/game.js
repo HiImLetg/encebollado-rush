@@ -7,7 +7,8 @@ const maxRunAge = 95_000;
 export class Round {
   constructor(settings, saved, now = Date.now()) {
     this.id = settings.run_id;
-    this.started = Date.parse(settings.started_at);
+    const hasLocalStart = Number.isFinite(saved?.started);
+    this.started = hasLocalStart ? saved.started : now;
     this.targets = settings.knife_sharp ? [3, 3, 4] : [5, 5, 6];
     this.strength = settings.knife_big ? 2 : 1;
     this.automatic = settings.auto_cut;
@@ -16,7 +17,7 @@ export class Round {
     this.plates = saved?.plates ?? 0;
     this.cuts = saved?.cuts ?? [0, 0, 0];
     this.broth = saved?.broth ?? false;
-    this.lastTick = saved?.lastTick ?? Math.max(now, this.started);
+    this.lastTick = hasLocalStart && Number.isFinite(saved?.lastTick) ? saved.lastTick : now;
   }
 
   get ready() {
@@ -72,7 +73,7 @@ export class Round {
   }
 
   snapshot() {
-    const { id, plates, cuts, broth, lastTick } = this;
-    return { id, plates, cuts, broth, lastTick };
+    const { id, started, plates, cuts, broth, lastTick } = this;
+    return { id, started, plates, cuts, broth, lastTick };
   }
 }
