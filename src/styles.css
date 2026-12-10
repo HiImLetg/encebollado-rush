@@ -34,7 +34,29 @@ h1 em { color: #9b4028; font-weight: 700; }
 h2 { font-size: clamp(1.7rem, 4vw, 2.35rem); }
 .intro p { max-width: 38ch; line-height: 1.48; margin: 1rem 0 1.25rem; }
 .intro .feedback { margin: .45rem 0 0; }
-.signature { width: min(100%, 22rem); height: auto; justify-self: center; }
+.stall {
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  min-width: 0;
+  aspect-ratio: 1.6;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: #ba8759 url('/sprites/manta-stall.webp') center / cover;
+}
+.signature { width: 54%; height: auto; margin-bottom: 1%; filter: drop-shadow(0 7px 6px #31190b80); }
+.sound-toggle {
+  min-height: 44px;
+  padding: .25rem .6rem;
+  align-self: center;
+  border-color: #75938a;
+  background: transparent;
+  color: #fff7e7;
+  font-size: .8rem;
+}
+.sound-toggle:hover:not(:disabled) { background: #315956; }
+#balance { display: inline-flex; align-items: center; gap: .28rem; }
+#balance::before { content: ''; width: 1.2rem; height: 1.2rem; background: url('/sprites/coin.png') center / contain no-repeat; }
 .form-line, .player-line { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem .8rem; }
 label { display: block; font-weight: 700; font-size: .9rem; margin-bottom: .4rem; }
 input { min-height: 45px; padding: .5rem .75rem; border: 1px solid #89734f; border-radius: .55rem; background: #fffaf0; color: inherit; width: min(100%, 11rem); }
@@ -44,7 +66,7 @@ input::placeholder { color: #73624b; }
 
 button { border: 1px solid #897659; border-radius: .6rem; min-height: 44px; padding: .55rem .8rem; background: #fff9e9; color: #183a36; font-weight: 750; cursor: pointer; }
 button:active:not(:disabled) { transform: translateY(1px); }
-button:hover:not(:disabled) { background: #f5e1b7; }
+button:hover:not(:disabled) { background-color: #f5e1b7; }
 button.primary { border-color: #9a3e25; background: #a94227; color: #fffaf0; }
 button.primary:hover:not(:disabled) { background: #87331e; }
 button:disabled { cursor: default; }
@@ -63,12 +85,17 @@ progress::-moz-progress-bar { background: #9b4028; }
 .stations { display: grid; grid-template-columns: 1.3fr 1fr; gap: 1rem; align-items: center; }
 .prep { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; }
 .prep button { min-width: 0; padding: .35rem .2rem .6rem; }
-.prep button:disabled, .plate-actions button:disabled:not(.primary) { background: #ebddc3; color: #685743; border-color: #baa788; }
+.prep button:disabled, .plate-actions button:disabled:not(.primary) { background-color: #ebddc3; color: #685743; border-color: #baa788; }
 .prep img { width: min(100%, 6.7rem); height: auto; margin: auto; }
 .prep small { display: block; font-variant-numeric: tabular-nums; font-weight: 500; margin-top: .15rem; }
 .prep button[data-complete="true"] { background: #dbe5c8; color: #285143; border-color: #81a181; }
 .plate { display: grid; justify-items: center; gap: .35rem; }
-.plate img { width: 8.25rem; height: auto; }
+.serving { display: flex; align-items: flex-end; justify-content: center; min-width: 0; }
+.serving #customer { width: 6.3rem; height: auto; }
+.serving #current-bowl { width: 8.25rem; height: auto; margin-inline-start: -.9rem; }
+.plate-actions [data-action="broth"] { padding-inline-start: 2.15rem; background-image: url('/sprites/ladle.png'); background-repeat: no-repeat; background-position: .18rem center; background-size: 1.85rem; }
+.items li > img { flex: 0 0 3rem; object-fit: contain; }
+.items li > div { flex: 1; }
 .plate-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem; }
 .feedback { color: #674d36; min-height: 1.3em; font-size: .9rem; }
 .board .feedback { margin: .8rem 0 0; }
@@ -92,13 +119,18 @@ progress::-moz-progress-bar { background: #9b4028; }
   nav { gap: 0 1rem; }
   .hero { grid-template-columns: minmax(0, 1fr) minmax(4rem, .38fr); min-height: 0; padding-block: 1.25rem; }
   h1 { font-size: clamp(2.25rem, 8.2vw, 3.15rem); }
-  .signature { align-self: start; margin-top: 1.2rem; }
+  .stall { aspect-ratio: 1; align-self: start; margin-top: .9rem; border-radius: .6rem; background-position: 56% center; }
+.signature { width: 84%; }
+nav { gap: 0 .7rem; }
+.sound-toggle { padding-inline: .4rem; font-size: .75rem; }
   .intro p { font-size: .9rem; margin: .6rem 0 .75rem; }
   .stations, .market { grid-template-columns: 1fr; }
   .stations { gap: .5rem; }
   .prep img { width: 4.25rem; }
   .plate { grid-template-columns: minmax(4rem, auto) 1fr; align-items: center; }
-  .plate img { width: 5.15rem; }
+  .plate { grid-template-columns: minmax(6.5rem, auto) 1fr; gap: .1rem; }
+.serving #customer { width: 3.7rem; }
+.serving #current-bowl { width: 4rem; margin-inline-start: -.8rem; }
   .plate-actions { justify-content: flex-start; }
   .market { row-gap: 1.5rem; padding-top: 1.5rem; }
 }

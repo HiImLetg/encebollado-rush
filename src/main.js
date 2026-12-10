@@ -1,4 +1,5 @@
 import './styles.css';
+import { endAudioRound, playSound, setupAudioButton, startAudioRound, unlockAudio } from './audio.js';
 import { configured, finishRun, startRun } from './api.js';
 import { currentPlayer, login } from './auth.js';
 import { ingredients, Round } from './game.js';
@@ -27,6 +28,9 @@ let timer;
 let busy = false;
 let active = false;
 let refreshRanking;
+let deliveredAt = -Infinity;
+let pouredAt = -Infinity;
+let openedBox = false;
 
 function updateText(element, value) {
   if (element.textContent !== value) element.textContent = value;
@@ -90,6 +94,15 @@ function renderCatalogs() {
       const name = document.createElement('strong');
       const detail = document.createElement('p');
       const button = document.createElement('button');
+      const sprite = item.sprite && document.createElement('img');
+      if (sprite) {
+        sprite.src = `/sprites/${item.id === 'fish_box' && openedBox ? 'fish-box-open' : item.sprite}.png`;
+        sprite.alt = '';
+        sprite.width = 48;
+        sprite.height = 48;
+        sprite.loading = 'lazy';
+        row.append(sprite);
+      }
       const owned = profile && item.owned?.(profile);
       const available = profile && (item.available?.(profile) ?? true);
       name.textContent = item.name;
@@ -108,12 +121,17 @@ function renderCatalogs() {
 
 async function buy(id) {
   if (busy || round) return;
+  unlockAudio();
   busy = true;
   updateLocks();
   purchaseStatus.textContent = 'Procesando compra…';
   try {
     const result = await purchase(id, profile);
+    const oldTier = profile.fish_tier;
     profile = result.profile;
+    openedBox = id === 'fish_box';
+    void playSound(openedBox ? 'fish-box' : id === 'chifle' ? 'chifle' : 'purchase');
+    if (openedBox && oldTier < 4 && profile.fish_tier === 4) void playSound('rare-voice', { group: 'voice' });
     showPlayer();
     purchaseStatus.textContent = result.message;
   } catch {
@@ -145,7 +163,11 @@ function renderRound(now = Date.now()) {
   });
   controls.broth.disabled = !active || !round.ready || round.broth;
   controls.serve.disabled = !active || !round.broth;
-  setSprite(byId('current-bowl'), `bowl-${round.broth ? 3 : round.ready ? 1 : 0}`);
+  const celebrating = now - deliveredAt < 660;
+  const pouring = now - pouredAt < 240;
+  const customerIndex = (celebrating ? round.plates - 1 : round.plates) % 4;
+  setSprite(byId('customer'), `customer-${customerIndex}${celebrating ? '-happy' : ''}`);
+  setSprite(byId('current-bowl'), `bowl-${round.broth ? (pouring ? 2 : 3) : round.ready ? 1 : 0}`);
   if (active) updateText(status, round.broth ? 'El pedido está listo para entregar.' : round.ready ? 'Añade el caldo.' : 'Corta cebolla, yuca y albacora en cualquier orden.');
 }
 
@@ -154,6 +176,10 @@ async function closeRound() {
   active = false;
   busy = true;
   clearInterval(timer);
+  if (wasActive) {
+    endAudioRound();
+    void playSound('end-voice', { group: 'voice' });
+  }
   retry.hidden = true;
   renderRound();
   updateLocks();
@@ -197,6 +223,9 @@ function resumeRun(serverSettings, saved) {
   round = new Round(settings, saved);
   profile = { ...profile, chifle: false };
   active = true;
+  deliveredAt = -Infinity;
+  pouredAt = -Infinity;
+  startAudioRound();
   saveRound();
   updateLocks();
   timer = setInterval(frame, 100);
@@ -205,6 +234,7 @@ function resumeRun(serverSettings, saved) {
 
 async function play() {
   if (!profile || round || busy) return;
+  unlockAudio();
   busy = true;
   updateLocks();
   status.textContent = 'Preparando la ronda…';
@@ -225,6 +255,18 @@ async function play() {
 for (const [action, button] of Object.entries(controls)) {
   button.addEventListener('click', () => {
     if (!active || !round.act(action)) return;
+    unlockAudio();
+    if (action === 'serve') {
+      deliveredAt = Date.now();
+      void playSound('serve');
+      if (round.plates % 5 === 0) void playSound('serve-voice', { group: 'voice' });
+      else void playSound('happy', { group: 'reaction', duration: 0.42 });
+    } else if (action === 'broth') {
+      pouredAt = Date.now();
+    } else {
+      const cutSound = settings.knife_big ? 'knife-big' : settings.knife_sharp ? 'knife-sharp' : action;
+      void playSound(cutSound, { group: 'cut', duration: 0.25 });
+    }
     saveRound();
     renderRound();
   });
@@ -284,4 +326,5 @@ async function init() {
   }
 }
 
+setupAudioButton(byId('sound-toggle'));
 void init();

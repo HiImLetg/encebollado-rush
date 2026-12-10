@@ -17,6 +17,7 @@
           <a href="#upgrades">Mejoras</a>
           <a href="#shop">Tienda</a>
           <a href="#ranking">Ranking</a>
+          <button type="button" id="sound-toggle" class="sound-toggle" aria-pressed="true">Sonido activado</button>
         </nav>
       </div>
     </header>
@@ -39,7 +40,9 @@
           </div>
           <p id="account-status" class="feedback" role="status">Conectando con la cocina…</p>
         </div>
-        <img class="signature" src="/sprites/signature-bowl.png" alt="Encebollado de albacora con limón y chifles" width="360" height="360">
+        <div class="stall">
+          <img class="signature" src="/sprites/signature-bowl.png" alt="Encebollado de albacora con limón y chifles" width="360" height="360">
+        </div>
       </section>
 
       <section id="board" class="board" aria-labelledby="board-title">
@@ -59,7 +62,10 @@
             <button type="button" data-action="fish" disabled><img width="112" height="126" src="/sprites/fish.png" alt=""><span>Albacora</span><small>0 / 6</small></button>
           </div>
           <div class="plate">
-            <img id="current-bowl" width="144" height="144" src="/sprites/bowl-0.png" alt="">
+            <div class="serving">
+              <img id="customer" src="/sprites/customer-0.png" width="96" height="108" alt="">
+              <img id="current-bowl" width="144" height="144" src="/sprites/bowl-0.png" alt="">
+            </div>
             <div class="plate-actions">
               <button type="button" data-action="broth" disabled>Poner caldo</button>
               <button type="button" data-action="serve" class="primary" disabled>Entregar plato</button>
