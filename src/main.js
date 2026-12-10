@@ -173,6 +173,7 @@ function renderRound(now = Date.now()) {
 
 async function closeRound() {
   if (busy || !round) return;
+  const wasActive = active;
   active = false;
   busy = true;
   clearInterval(timer);
