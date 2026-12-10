@@ -11,6 +11,9 @@ import { catalogs, fishNames, purchase } from './shop.js';
 const byId = id => document.getElementById(id);
 const form = byId('login');
 const board = byId('board');
+const countdown = byId('countdown');
+const countdownValue = byId('countdown-value');
+const timeDisplay = byId('time');
 const bowl = byId('current-bowl');
 const bowlCuts = [...board.querySelectorAll('.bowl-cut')];
 const cutIngredient = byId('cut-ingredient');
@@ -187,7 +190,9 @@ async function buy(id) {
 }
 
 function renderRound(now = Date.now()) {
-  updateText(byId('time'), `${formatter.format(Math.ceil(round.remaining(now) / 100) / 10)} s`);
+  const remaining = round.remaining(now);
+  updateText(timeDisplay, `${formatter.format(Math.ceil(remaining / 100) / 10)} s`);
+  timeDisplay.classList.toggle('time-urgent', active && remaining <= 5000);
   updateText(byId('bonus'), `+${formatter.format(round.bonus / 1000)} s`);
   byId('bonus-bar').value = round.bonus;
   updateText(byId('plates'), String(round.plates));
@@ -307,23 +312,34 @@ async function play() {
   unlockAudio();
   busy = true;
   updateLocks();
+  const fromTutorial = tutorial.open;
+  if (fromTutorial) tutorial.close();
+  board.focus({ preventScroll: true });
+  board.scrollIntoView({ block: 'start' });
   status.textContent = 'Preparando la ronda…';
   tutorialStart.disabled = true;
   tutorialClose.disabled = true;
   tutorialStatus.textContent = 'Preparando la ronda…';
   try {
+    countdown.hidden = false;
+    for (const value of [3, 2, 1]) {
+      countdownValue.textContent = String(value);
+      await new Promise(resolve => setTimeout(resolve, 1000));
+    }
+    countdownValue.textContent = '¡Ya!';
     const serverSettings = await startRun();
     const receivedAt = Date.now();
     const saved = readSave();
     resumeRun(serverSettings, saved?.state.id === serverSettings.run_id ? saved.state : null, receivedAt);
-    if (tutorial.open) tutorial.close();
     tutorialSeen = true;
     try { localStorage.setItem(tutorialKey, '1'); } catch {}
     board.focus({ preventScroll: true });
     board.scrollIntoView({ block: 'start' });
   } catch {
     status.textContent = tutorialStatus.textContent = 'No se pudo empezar. Revisa tu conexión y vuelve a intentar.';
+    if (fromTutorial) tutorial.showModal();
   } finally {
+    countdown.hidden = true;
     busy = false;
     updateLocks();
     tutorialStart.disabled = false;

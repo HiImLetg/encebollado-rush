@@ -74,6 +74,7 @@ button:disabled { cursor: default; }
 .primary:disabled { background: #e8d6ba; border-color: #baa788; color: #685743; }
 
 .board {
+  position: relative;
   width: min(100%, 32rem);
   margin-inline: auto;
   padding: .65rem;
@@ -84,6 +85,28 @@ button:disabled { cursor: default; }
   scroll-margin-top: .35rem;
 }
 .board:focus { outline: none; }
+.countdown {
+  position: absolute;
+  z-index: 2;
+  inset: .3rem;
+  display: grid;
+  place-items: center;
+  border-radius: .6rem;
+  background: #173e3ce8;
+  color: #ffce65;
+  font: bold clamp(4rem, 22vw, 7rem) Georgia, serif;
+}
+.time-urgent {
+  color: #801e16;
+  background: #ffe1d8;
+  border-radius: .3rem;
+  padding-inline: .25rem;
+  animation: time-warning 900ms ease-in-out infinite alternate;
+}
+@keyframes time-warning { to { opacity: .72; } }
+@media (prefers-reduced-motion: reduce) {
+  .time-urgent { animation: none; }
+}
 .board-head {
   padding: .45rem .65rem .55rem;
   border-radius: .45rem;
