@@ -1,0 +1,69 @@
+export const ingredients = ['onion', 'yuca', 'fish'];
+const baseTime = 60_000;
+const maxBonus = 30_000;
+const maxRunAge = 95_000;
+
+export class Round {
+  constructor(settings, saved, now = Date.now()) {
+    this.id = settings.run_id;
+    this.started = Date.parse(settings.started_at);
+    this.targets = settings.knife_sharp ? [3, 3, 4] : [5, 5, 6];
+    this.strength = settings.knife_big ? 2 : 1;
+    this.automatic = settings.auto_cut;
+    this.plates = saved?.plates ?? 0;
+    this.bonus = saved?.bonus ?? 0;
+    this.cuts = saved?.cuts ?? [0, 0, 0];
+    this.broth = saved?.broth ?? false;
+    this.lastTick = saved?.lastTick ?? Math.max(now, this.started);
+  }
+
+  get ready() {
+    return this.cuts.every((cut, index) => cut >= this.targets[index]);
+  }
+
+  get deadline() {
+    return this.started + baseTime + this.bonus;
+  }
+
+  remaining(now = Date.now()) {
+    return Math.max(0, this.deadline - now);
+  }
+
+  expired(now = Date.now()) {
+    return now > this.started + maxRunAge;
+  }
+
+  tick(now = Date.now()) {
+    const until = Math.min(now, this.deadline);
+    const elapsed = Math.max(0, until - this.lastTick);
+    if (this.automatic && elapsed && !this.ready) {
+      this.cuts = this.cuts.map((cut, index) => Math.min(this.targets[index], cut + elapsed / 250));
+    }
+    this.lastTick = Math.max(this.lastTick, until);
+  }
+
+  act(action, now = Date.now()) {
+    this.tick(now);
+    if (!this.remaining(now)) return false;
+    if (action === 'broth' && this.ready && !this.broth) {
+      this.broth = true;
+      return true;
+    }
+    if (action === 'serve' && this.broth) {
+      this.plates++;
+      this.cuts = [0, 0, 0];
+      this.broth = false;
+      return true;
+    }
+    const index = ingredients.indexOf(action);
+    if (index === -1 || this.cuts[index] >= this.targets[index]) return false;
+    this.cuts[index] = Math.min(this.targets[index], this.cuts[index] + this.strength);
+    this.bonus = Math.min(maxBonus, this.bonus + 100);
+    return true;
+  }
+
+  snapshot() {
+    const { id, plates, bonus, cuts, broth, lastTick } = this;
+    return { id, plates, bonus, cuts, broth, lastTick };
+  }
+}
