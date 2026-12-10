@@ -1,0 +1,8 @@
+/DERCA - Encebollado Rush.pdf
+/.env
+/.env.*
+!/.env.example
+/node_modules/
+/dist/
+/supabase/.temp/
+/supabase/.branches/
