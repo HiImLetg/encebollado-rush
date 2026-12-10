@@ -2,7 +2,8 @@ const volumes = {
   music: 0.23, ambience: 0.16, onion: 0.48, yuca: 0.48, fish: 0.48,
   'knife-big': 0.48, 'knife-sharp': 0.48, serve: 0.55, happy: 0.32,
   'serve-voice': 0.72, 'end-voice': 0.72, 'rare-voice': 0.72,
-  purchase: 0.48, chifle: 0.52, 'fish-box': 0.55
+  purchase: 0.48, chifle: 0.52, 'fish-box': 0.55, tap: 0.35, bonus: 0.28,
+  'round-end': 0.3, rare: 0.33
 };
 const loops = ['music', 'ambience'];
 const playing = new Map();
@@ -83,7 +84,7 @@ export function startAudioRound() {
   inRound = true;
   if (!enabled || !context) return;
   for (const name of loops) void playSound(name, { loop: true });
-  for (const name of ['onion', 'yuca', 'fish', 'knife-sharp', 'knife-big', 'serve']) void load(name);
+  for (const name of ['onion', 'yuca', 'fish', 'knife-sharp', 'knife-big', 'serve', 'bonus', 'round-end']) void load(name);
 }
 
 export function endAudioRound() {

@@ -1,5 +1,6 @@
 export const ingredients = ['onion', 'yuca', 'fish'];
-const baseTime = 60_000;
+const baseTime = 15_000;
+const bonusPerDelivery = 100;
 const maxBonus = 30_000;
 const maxRunAge = 95_000;
 
@@ -10,8 +11,9 @@ export class Round {
     this.targets = settings.knife_sharp ? [3, 3, 4] : [5, 5, 6];
     this.strength = settings.knife_big ? 2 : 1;
     this.automatic = settings.auto_cut;
+    this.coinsPerPlate = (10 + 3 * ((settings.plate_level ?? 1) - 1))
+      * [1, 1.25, 1.5, 2][(settings.fish_tier ?? 1) - 1] + (settings.chifle ? 5 : 0);
     this.plates = saved?.plates ?? 0;
-    this.bonus = saved?.bonus ?? 0;
     this.cuts = saved?.cuts ?? [0, 0, 0];
     this.broth = saved?.broth ?? false;
     this.lastTick = saved?.lastTick ?? Math.max(now, this.started);
@@ -25,8 +27,16 @@ export class Round {
     return this.started + baseTime + this.bonus;
   }
 
+  get bonus() {
+    return Math.min(maxBonus, this.plates * bonusPerDelivery);
+  }
+
   remaining(now = Date.now()) {
     return Math.max(0, this.deadline - now);
+  }
+
+  estimatedCoins(plates = this.plates) {
+    return Math.round(plates * this.coinsPerPlate);
   }
 
   expired(now = Date.now()) {
@@ -58,12 +68,11 @@ export class Round {
     const index = ingredients.indexOf(action);
     if (index === -1 || this.cuts[index] >= this.targets[index]) return false;
     this.cuts[index] = Math.min(this.targets[index], this.cuts[index] + this.strength);
-    this.bonus = Math.min(maxBonus, this.bonus + 100);
     return true;
   }
 
   snapshot() {
-    const { id, plates, bonus, cuts, broth, lastTick } = this;
-    return { id, plates, bonus, cuts, broth, lastTick };
+    const { id, plates, cuts, broth, lastTick } = this;
+    return { id, plates, cuts, broth, lastTick };
   }
 }

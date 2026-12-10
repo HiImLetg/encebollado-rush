@@ -23,10 +23,10 @@
     </header>
 
     <main id="kitchen">
-      <section class="hero" aria-labelledby="title">
+      <section class="hero" data-screen="kitchen" aria-labelledby="title">
         <div class="intro">
           <h1 id="title">Encebollado<br><em>Rush</em></h1>
-          <p>Estás al mando de un puesto en Manta. Pica, sirve y entrega tantos encebollados como puedas en 60 segundos.</p>
+          <p>Estás al mando de un puesto en Manta. Pica, sirve y entrega tantos encebollados como puedas en 15 segundos.</p>
           <form id="login" hidden>
             <label for="nickname">Tu apodo</label>
             <div class="form-line">
@@ -45,51 +45,104 @@
         </div>
       </section>
 
-      <section id="board" class="board" aria-labelledby="board-title">
+      <section id="board" class="board" data-screen="kitchen" aria-labelledby="board-title" tabindex="-1">
         <div class="board-head">
-          <h2 id="board-title">La cocina</h2>
+          <div class="board-heading">
+            <h2 id="board-title">La cocina</h2>
+            <label class="chef-picker">
+              <img id="chef-portrait" src="/img/chefs/chef-white.png" width="128" height="144" alt="">
+              <span>Chef<select id="chef-select"></select></span>
+            </label>
+          </div>
           <dl class="stats">
-            <div><dt>Tiempo</dt><dd id="time">60 s</dd></div>
-            <div><dt>Bonus</dt><dd id="bonus">+0,0 s</dd></div>
+            <div><dt>Tiempo</dt><dd id="time">15,0 s</dd></div>
             <div><dt>Platos</dt><dd id="plates">0</dd></div>
+            <div><dt>Monedas</dt><dd id="round-coins">0</dd></div>
           </dl>
+          <label class="bonus-label" for="bonus-bar">Bonus <span id="bonus">+0,0 s</span></label>
+          <progress id="bonus-bar" max="2000" value="0"></progress>
         </div>
-        <progress id="bonus-bar" max="30000" value="0" aria-label="Tiempo extra ganado"></progress>
         <div class="stations">
-          <div class="prep">
-            <button type="button" data-action="onion" disabled><img width="112" height="126" src="/img/ingredients/onion.png" alt=""><span>Cebolla</span><small>0 / 5</small></button>
-            <button type="button" data-action="yuca" disabled><img width="112" height="126" src="/img/ingredients/yuca.png" alt=""><span>Yuca</span><small>0 / 5</small></button>
-            <button type="button" data-action="fish" disabled><img width="112" height="126" src="/img/ingredients/fish.png" alt=""><span>Albacora</span><small>0 / 6</small></button>
-          </div>
-          <div class="plate">
-            <div class="serving">
+          <section class="station cutting-station" aria-labelledby="cutting-title">
+            <h3 id="cutting-title">Tabla de picar</h3>
+            <div class="cut-stage" aria-hidden="true">
+              <img id="cut-ingredient" width="112" height="126" alt="" hidden>
+              <img id="cut-knife" src="/img/knives/knife-basic.png" width="96" height="96" alt="">
+            </div>
+            <div class="prep">
+              <div>
+                <button type="button" data-action="onion" disabled>
+                  <img width="112" height="126" src="/img/ingredients/onion.png" alt=""><span>Cebolla</span><small>0 / 5</small>
+                </button>
+                <progress max="5" value="0" aria-label="Cortes de cebolla"></progress>
+              </div>
+              <div>
+                <button type="button" data-action="yuca" disabled>
+                  <img width="112" height="126" src="/img/ingredients/yuca.png" alt=""><span>Yuca</span><small>0 / 5</small>
+                </button>
+                <progress max="5" value="0" aria-label="Cortes de yuca"></progress>
+              </div>
+              <div>
+                <button type="button" data-action="fish" disabled>
+                  <img width="112" height="126" src="/img/ingredients/fish.png" alt=""><span>Albacora</span><small>0 / 6</small>
+                </button>
+                <progress max="6" value="0" aria-label="Cortes de albacora"></progress>
+              </div>
+            </div>
+          </section>
+          <section class="station counter" aria-labelledby="broth-title">
+            <h3 id="broth-title">Olla y plato</h3>
+            <div class="station-sprites">
+              <img src="/img/ingredients/broth.png" width="112" height="126" alt="">
+              <div class="bowl-preview">
+                <img id="current-bowl" width="144" height="144" src="/img/dishes/bowl-0.png" alt="">
+                <img class="bowl-cut" src="/img/ingredients/onion-3.png" alt="" hidden>
+                <img class="bowl-cut" src="/img/ingredients/yuca-3.png" alt="" hidden>
+                <img class="bowl-cut" src="/img/ingredients/fish-3.png" alt="" hidden>
+              </div>
+            </div>
+            <button type="button" data-action="broth" class="primary" disabled>Poner caldo</button>
+          </section>
+          <section class="station counter" aria-labelledby="serve-title">
+            <h3 id="serve-title">Cliente</h3>
+            <div class="station-sprites">
               <img id="customer" src="/img/customers/customer-0.png" width="96" height="108" alt="">
-              <img id="current-bowl" width="144" height="144" src="/img/dishes/bowl-0.png" alt="">
+              <span id="reward-coin" class="reward-coin" aria-hidden="true" hidden>
+                <img src="/img/shop/coin.png" width="44" height="44" alt=""><strong id="reward-amount"></strong>
+              </span>
             </div>
-            <div class="plate-actions">
-              <button type="button" data-action="broth" disabled>Poner caldo</button>
-              <button type="button" data-action="serve" class="primary" disabled>Entregar plato</button>
-            </div>
-          </div>
+            <button type="button" data-action="serve" class="primary" disabled>Entregar plato</button>
+          </section>
         </div>
         <p id="game-status" class="feedback" role="status">Elige un apodo para empezar.</p>
         <button id="retry" class="primary" type="button" hidden>Reintentar guardar</button>
       </section>
 
-      <div class="market">
-        <section id="upgrades" aria-labelledby="upgrades-title">
+      <dialog id="tutorial" class="tutorial" aria-labelledby="tutorial-title">
+        <h2 id="tutorial-title">Cómo jugar</h2>
+        <button id="tutorial-start" class="tutorial-start" type="button">
+          <img src="/img/tutorial.jpg" loading="lazy" alt="1. Pica cebolla, yuca y albacora. 2. Sirve el caldo. 3. Entrega el encebollado al cliente." width="1512" height="2688">
+          <span>Toca para empezar</span>
+        </button>
+        <p id="tutorial-status" class="feedback" role="status"></p>
+        <button id="tutorial-close" type="button">Volver</button>
+      </dialog>
+      <div class="market" data-screen="upgrades shop" hidden>
+        <section id="upgrades" aria-labelledby="upgrades-title" hidden>
           <h2 id="upgrades-title">Mejoras</h2>
           <ul data-catalog="upgrades" class="items"></ul>
         </section>
-        <section id="shop" aria-labelledby="shop-title">
+        <section id="shop" aria-labelledby="shop-title" hidden>
           <h2 id="shop-title">Tienda</h2>
           <p id="quality"></p>
           <ul data-catalog="shop" class="items"></ul>
+          <h3 class="chef-title">Chefs</h3>
+          <ul id="chef-catalog" class="items"></ul>
         </section>
         <p id="purchase-status" class="feedback" role="status"></p>
       </div>
 
-      <section id="ranking" class="ranking" aria-labelledby="ranking-title">
+      <section id="ranking" class="ranking" data-screen="ranking" aria-labelledby="ranking-title" hidden>
         <h2 id="ranking-title">Ranking global</h2>
         <p>Los diez mejores por platos servidos en una ronda.</p>
         <p id="ranking-status" role="status">Cargando ranking…</p>
