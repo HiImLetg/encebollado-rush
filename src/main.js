@@ -1,5 +1,5 @@
 import './styles.css';
-import { flyIngredient, ingredientFrame, preloadCutSprites, showReward, swingKnife } from './cut-visuals.js';
+import { cutImpact, flyIngredient, ingredientFrame, preloadCutSprites, showReward, swingKnife } from './cut-visuals.js';
 import { endAudioRound, playSound, setupAudioButton, startAudioRound, unlockAudio } from './audio.js';
 import { configured, finishRun, startRun } from './api.js';
 import { currentPlayer, login } from './auth.js';
@@ -17,6 +17,8 @@ const timeDisplay = byId('time');
 const bowl = byId('current-bowl');
 const bowlCuts = [...board.querySelectorAll('.bowl-cut')];
 const cutIngredient = byId('cut-ingredient');
+const cutTarget = byId('cut-target');
+const cutStage = byId('cut-stage');
 const cutKnife = byId('cut-knife');
 const rewardCoin = byId('reward-coin');
 const tutorial = byId('tutorial');
@@ -197,6 +199,7 @@ function renderRound(now = Date.now()) {
   byId('bonus-bar').value = round.bonus;
   updateText(byId('plates'), String(round.plates));
   updateText(byId('round-coins'), String(profile.coins + round.estimatedCoins()));
+  cutTarget.disabled = !active;
   prep.forEach(({ button, sprite, count, progress }, index) => {
     const cut = Math.floor(round.cuts[index]);
     const done = cut >= round.targets[index];
@@ -271,11 +274,12 @@ async function closeRound() {
 function updateCutStage() {
   if (selected === null) return;
   const amount = round.cuts[selected] / round.targets[selected];
-  cutIngredient.hidden = false;
+  cutTarget.hidden = false;
+  cutTarget.setAttribute('aria-label', 'Cortar ' + prep[selected].button.querySelector('span').textContent.toLowerCase() + ' en la tabla');
   setSprite(cutIngredient, ingredientFrame(ingredients[selected], Math.floor(amount * 3)));
   if (amount >= 1) {
     flyIngredient(cutIngredient, bowl);
-    cutIngredient.hidden = true;
+    cutTarget.hidden = true;
     selected = null;
   }
 }
@@ -295,7 +299,7 @@ function resumeRun(serverSettings, saved, receivedAt) {
   settings = serverSettings;
   round = new Round(settings, saved, receivedAt);
   selected = Number.isInteger(saved?.selected) && ingredients[saved.selected] ? saved.selected : null;
-  cutIngredient.hidden = true;
+  cutTarget.hidden = true;
   profile = { ...profile, chifle: false };
   active = true;
   deliveredAt = -Infinity;
@@ -348,8 +352,7 @@ async function play() {
   }
 }
 
-for (const [action, button] of Object.entries(controls)) {
-  button.addEventListener('click', event => {
+function act(action, event) {
     if (!active || !round.act(action)) return;
     unlockAudio();
     if (action === 'serve') {
@@ -368,14 +371,20 @@ for (const [action, button] of Object.entries(controls)) {
       selected = ingredients.indexOf(action);
       updateCutStage();
       swingKnife(cutKnife);
+      cutImpact(cutStage, action);
       const cutSound = settings.knife_big ? 'knife-big' : settings.knife_sharp ? 'knife-sharp' : action;
       void playSound(cutSound, { group: 'cut', duration: 0.25 });
     }
     saveRound();
     renderRound();
-  });
 }
 
+for (const [action, button] of Object.entries(controls)) {
+  button.addEventListener('click', event => act(action, event));
+}
+cutTarget.addEventListener('click', event => {
+  if (selected !== null) act(ingredients[selected], event);
+});
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && round) saveRound();
   if (!document.hidden && active) frame();

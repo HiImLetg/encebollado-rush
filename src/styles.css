@@ -149,8 +149,20 @@ progress::-moz-progress-bar { background: #9b4028; }
   height: clamp(4.5rem, 12svh, 6.25rem);
   background: url('/img/scenes/cutting-board.png') center / auto 100% no-repeat;
 }
-#cut-ingredient { width: 4.7rem; height: auto; position: absolute; }
-#cut-knife { width: 3.7rem; height: auto; position: absolute; left: calc(50% + .3rem); top: 0; }
+#cut-target, #cut-target:hover:not(:disabled) {
+  width: 5.25rem;
+  height: 100%;
+  display: grid;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+#cut-target:active:not(:disabled) { transform: none; }
+#cut-ingredient { width: 100%; height: auto; }
+#cut-knife { width: 3.7rem; height: auto; position: absolute; left: calc(50% + .3rem); top: 0; pointer-events: none; }
+.cut-crumbs { position: absolute; inset: 50% auto auto 50%; pointer-events: none; }
+.cut-crumbs i { position: absolute; width: .3rem; height: .3rem; }
 .ingredient-flight { position: fixed; z-index: 3; pointer-events: none; }
 .prep { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; }
 .prep button { width: 100%; min-width: 0; min-height: 63px; padding: .1rem; font-size: .79rem; }
