@@ -42,7 +42,7 @@ h2 { font-size: clamp(1.7rem, 4vw, 2.35rem); }
   aspect-ratio: 1.6;
   overflow: hidden;
   border-radius: 1rem;
-  background: #ba8759 url('/sprites/manta-stall.webp') center / cover;
+  background: #ba8759 url('/img/scenes/manta-stall.webp') center / cover;
 }
 .signature { width: 54%; height: auto; margin-bottom: 1%; filter: drop-shadow(0 7px 6px #31190b80); }
 .sound-toggle {
@@ -56,7 +56,7 @@ h2 { font-size: clamp(1.7rem, 4vw, 2.35rem); }
 }
 .sound-toggle:hover:not(:disabled) { background: #315956; }
 #balance { display: inline-flex; align-items: center; gap: .28rem; }
-#balance::before { content: ''; width: 1.2rem; height: 1.2rem; background: url('/sprites/coin.png') center / contain no-repeat; }
+#balance::before { content: ''; width: 1.2rem; height: 1.2rem; background: url('/img/shop/coin.png') center / contain no-repeat; }
 .form-line, .player-line { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem .8rem; }
 label { display: block; font-weight: 700; font-size: .9rem; margin-bottom: .4rem; }
 input { min-height: 45px; padding: .5rem .75rem; border: 1px solid #89734f; border-radius: .55rem; background: #fffaf0; color: inherit; width: min(100%, 11rem); }
@@ -93,7 +93,7 @@ progress::-moz-progress-bar { background: #9b4028; }
 .serving { display: flex; align-items: flex-end; justify-content: center; min-width: 0; }
 .serving #customer { width: 6.3rem; height: auto; }
 .serving #current-bowl { width: 8.25rem; height: auto; margin-inline-start: -.9rem; }
-.plate-actions [data-action="broth"] { padding-inline-start: 2.15rem; background-image: url('/sprites/ladle.png'); background-repeat: no-repeat; background-position: .18rem center; background-size: 1.85rem; }
+.plate-actions [data-action="broth"] { padding-inline-start: 2.15rem; background-image: url('/img/ingredients/ladle.png'); background-repeat: no-repeat; background-position: .18rem center; background-size: 1.85rem; }
 .items li > img { flex: 0 0 3rem; object-fit: contain; }
 .items li > div { flex: 1; }
 .plate-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem; }

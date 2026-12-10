@@ -36,8 +36,7 @@ function updateText(element, value) {
   if (element.textContent !== value) element.textContent = value;
 }
 
-function setSprite(element, name) {
-  const path = `/sprites/${name}.png`;
+function setSprite(element, path) {
   if (element.getAttribute('src') !== path) element.src = path;
 }
 
@@ -96,7 +95,8 @@ function renderCatalogs() {
       const button = document.createElement('button');
       const sprite = item.sprite && document.createElement('img');
       if (sprite) {
-        sprite.src = `/sprites/${item.id === 'fish_box' && openedBox ? 'fish-box-open' : item.sprite}.png`;
+        const group = catalog === 'upgrades' ? 'knives' : item.id.startsWith('plate_') ? 'dishes' : 'shop';
+        sprite.src = `/img/${group}/${item.id === 'fish_box' && openedBox ? 'fish-box-open' : item.sprite}.png`;
         sprite.alt = '';
         sprite.width = 48;
         sprite.height = 48;
@@ -158,7 +158,7 @@ function renderRound(now = Date.now()) {
     const done = cut >= round.targets[index];
     button.disabled = !active || done;
     button.dataset.complete = String(done);
-    setSprite(sprite, `${ingredients[index]}${done ? '-cut' : ''}`);
+    setSprite(sprite, `/img/ingredients/${ingredients[index]}${done ? '-cut' : ''}.png`);
     updateText(count, done ? 'Listo' : `${cut} / ${round.targets[index]}`);
   });
   controls.broth.disabled = !active || !round.ready || round.broth;
@@ -166,13 +166,14 @@ function renderRound(now = Date.now()) {
   const celebrating = now - deliveredAt < 660;
   const pouring = now - pouredAt < 240;
   const customerIndex = (celebrating ? round.plates - 1 : round.plates) % 4;
-  setSprite(byId('customer'), `customer-${customerIndex}${celebrating ? '-happy' : ''}`);
-  setSprite(byId('current-bowl'), `bowl-${round.broth ? (pouring ? 2 : 3) : round.ready ? 1 : 0}`);
+  setSprite(byId('customer'), `/img/customers/customer-${customerIndex}${celebrating ? '-happy' : ''}.png`);
+  setSprite(byId('current-bowl'), `/img/dishes/bowl-${round.broth ? (pouring ? 2 : 3) : round.ready ? 1 : 0}.png`);
   if (active) updateText(status, round.broth ? 'El pedido está listo para entregar.' : round.ready ? 'Añade el caldo.' : 'Corta cebolla, yuca y albacora en cualquier orden.');
 }
 
 async function closeRound() {
   if (busy || !round) return;
+  const wasActive = active;
   active = false;
   busy = true;
   clearInterval(timer);
