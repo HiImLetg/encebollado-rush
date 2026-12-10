@@ -281,9 +281,9 @@ function frame() {
   }
 }
 
-function resumeRun(serverSettings, saved) {
+function resumeRun(serverSettings, saved, receivedAt) {
   settings = serverSettings;
-  round = new Round(settings, saved);
+  round = new Round(settings, saved, receivedAt);
   selected = Number.isInteger(saved?.selected) && ingredients[saved.selected] ? saved.selected : null;
   cutIngredient.hidden = true;
   profile = { ...profile, chifle: false };
@@ -308,8 +308,9 @@ async function play() {
   tutorialStatus.textContent = 'Preparando la ronda…';
   try {
     const serverSettings = await startRun();
+    const receivedAt = Date.now();
     const saved = readSave();
-    resumeRun(serverSettings, saved?.state.id === serverSettings.run_id ? saved.state : null);
+    resumeRun(serverSettings, saved?.state.id === serverSettings.run_id ? saved.state : null, receivedAt);
     if (tutorial.open) tutorial.close();
     tutorialSeen = true;
     try { localStorage.setItem(tutorialKey, '1'); } catch {}
