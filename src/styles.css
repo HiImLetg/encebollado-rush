@@ -195,6 +195,13 @@ progress::-moz-progress-bar { background: #9b4028; }
   pointer-events: none;
 }
 .reward-coin img { width: 1.25rem; height: auto; }
+.combo {
+  display: inline-block;
+  color: #69380b;
+  font-size: .73rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
 .board .primary, .tutorial-start span {
   border-color: #85531a;
   color: #35230e;

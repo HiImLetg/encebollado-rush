@@ -21,6 +21,8 @@ const cutTarget = byId('cut-target');
 const cutStage = byId('cut-stage');
 const cutKnife = byId('cut-knife');
 const rewardCoin = byId('reward-coin');
+const comboDisplay = byId('combo');
+const comboWindow = 6000;
 const tutorial = byId('tutorial');
 const tutorialStart = byId('tutorial-start');
 const tutorialClose = byId('tutorial-close');
@@ -51,6 +53,7 @@ let busy = false;
 let active = false;
 let refreshRanking;
 let deliveredAt = -Infinity;
+let combo = 0;
 let pouredAt = -Infinity;
 let openedBox = false;
 let selected = null;
@@ -214,6 +217,7 @@ function renderRound(now = Date.now()) {
   controls.broth.disabled = !active || !round.ready || round.broth;
   controls.serve.disabled = !active || !round.broth;
   const celebrating = now - deliveredAt < 660;
+  comboDisplay.hidden = !active || combo < 2 || now - deliveredAt >= comboWindow;
   const pouring = now - pouredAt < 240;
   const customerIndex = (celebrating ? round.plates - 1 : round.plates) % 4;
   rewardCoin.hidden = !celebrating;
@@ -303,6 +307,7 @@ function resumeRun(serverSettings, saved, receivedAt) {
   profile = { ...profile, chifle: false };
   active = true;
   deliveredAt = -Infinity;
+  combo = 0;
   pouredAt = -Infinity;
   startAudioRound();
   saveRound();
@@ -356,7 +361,10 @@ function act(action, event) {
     if (!active || !round.act(action)) return;
     unlockAudio();
     if (action === 'serve') {
-      deliveredAt = Date.now();
+      const servedAt = Date.now();
+      combo = servedAt - deliveredAt < comboWindow ? combo + 1 : 1;
+      deliveredAt = servedAt;
+      updateText(comboDisplay, 'Combo ×' + combo);
       byId('reward-amount').textContent = '+' + (round.estimatedCoins() - round.estimatedCoins(round.plates - 1));
       rewardCoin.hidden = false;
       showReward(rewardCoin, event.detail > 0);
