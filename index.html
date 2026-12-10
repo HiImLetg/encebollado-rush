@@ -23,7 +23,7 @@
     </header>
 
     <main id="kitchen">
-      <section class="hero" aria-labelledby="title">
+      <section class="hero" data-screen="kitchen" aria-labelledby="title">
         <div class="intro">
           <h1 id="title">Encebollado<br><em>Rush</em></h1>
           <p>Estás al mando de un puesto en Manta. Pica, sirve y entrega tantos encebollados como puedas en 15 segundos.</p>
@@ -45,7 +45,7 @@
         </div>
       </section>
 
-      <section id="board" class="board" aria-labelledby="board-title" tabindex="-1">
+      <section id="board" class="board" data-screen="kitchen" aria-labelledby="board-title" tabindex="-1">
         <div class="board-head">
           <h2 id="board-title">La cocina</h2>
           <dl class="stats">
@@ -121,12 +121,12 @@
         <p id="tutorial-status" class="feedback" role="status"></p>
         <button id="tutorial-close" type="button">Volver</button>
       </dialog>
-      <div class="market">
-        <section id="upgrades" aria-labelledby="upgrades-title">
+      <div class="market" data-screen="upgrades shop" hidden>
+        <section id="upgrades" aria-labelledby="upgrades-title" hidden>
           <h2 id="upgrades-title">Mejoras</h2>
           <ul data-catalog="upgrades" class="items"></ul>
         </section>
-        <section id="shop" aria-labelledby="shop-title">
+        <section id="shop" aria-labelledby="shop-title" hidden>
           <h2 id="shop-title">Tienda</h2>
           <p id="quality"></p>
           <ul data-catalog="shop" class="items"></ul>
@@ -134,7 +134,7 @@
         <p id="purchase-status" class="feedback" role="status"></p>
       </div>
 
-      <section id="ranking" class="ranking" aria-labelledby="ranking-title">
+      <section id="ranking" class="ranking" data-screen="ranking" aria-labelledby="ranking-title" hidden>
         <h2 id="ranking-title">Ranking global</h2>
         <p>Los diez mejores por platos servidos en una ronda.</p>
         <p id="ranking-status" role="status">Cargando ranking…</p>

@@ -24,6 +24,7 @@ button { touch-action: manipulation; }
 nav { display: flex; flex-wrap: wrap; gap: 0 1.2rem; }
 nav a { display: grid; min-height: 44px; place-items: center; text-decoration: none; font-size: .9rem; }
 nav a:hover { text-decoration: underline; }
+nav a[aria-current="page"] { text-decoration: underline; text-decoration-color: #f4bd58; }
 .top :focus-visible { outline-color: #ffc974; }
 
 main { max-width: 72rem; margin: auto; padding: 0 1.25rem 4rem; }
@@ -175,14 +176,14 @@ progress::-moz-progress-bar { background: #9b4028; }
 .tutorial .feedback { margin: .25rem 0; }
 .tutorial .feedback:empty { display: none; }
 #tutorial-close { min-height: 44px; margin-top: .25rem; }
-.market { display: grid; grid-template-columns: 1fr 1fr; gap: .25rem 2.4rem; padding: 2.6rem 0 1.1rem; }
+.market { width: min(100%, 32rem); margin-inline: auto; padding: 1.6rem 0 1.1rem; }
 .items { padding: 0; margin: .6rem 0 0; list-style: none; }
 .items li { display: flex; justify-content: space-between; align-items: center; gap: .7rem; padding: .7rem 0; border-bottom: 1px solid #dbc7a4; }
 .items p, #quality { margin: .25rem 0; color: #654e36; font-size: .88rem; line-height: 1.4; }
 .items button { flex: none; }
 .items button:disabled { color: #685743; background: #f1e4cb; }
-#purchase-status { grid-column: 1 / -1; margin: .45rem 0 0; }
-.ranking { border-top: 1px solid #dbc7a4; padding-top: 1.25rem; }
+#purchase-status { margin: .45rem 0 0; }
+.ranking { width: min(100%, 32rem); margin-inline: auto; padding-top: 1.25rem; }
 .ranking p { margin: .35rem 0; }
 .ranking ol { max-width: 34rem; padding-inline-start: 2rem; }
 .ranking li { padding: .45rem; border-bottom: 1px solid #dbc7a4; overflow-wrap: anywhere; }
@@ -198,5 +199,4 @@ progress::-moz-progress-bar { background: #9b4028; }
 nav { gap: 0 .7rem; }
 .sound-toggle { padding-inline: .4rem; font-size: .75rem; }
   .intro p { font-size: .9rem; margin: .6rem 0 .75rem; }
-  .market { grid-template-columns: 1fr; row-gap: 1.5rem; padding-top: 1.5rem; }
 }

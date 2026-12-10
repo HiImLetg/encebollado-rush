@@ -32,6 +32,9 @@ const prep = ingredients.map(name => ({
   count: controls[name].querySelector('small'),
   progress: controls[name].parentElement.querySelector('progress')
 }));
+const screens = new Set(['kitchen', 'upgrades', 'shop', 'ranking']);
+const screenViews = [...document.querySelectorAll('[data-screen]')];
+const screenLinks = [...document.querySelectorAll('nav a[href^="#"]')];
 const formatter = new Intl.NumberFormat('es-EC', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 let profile;
 let round;
@@ -50,6 +53,18 @@ try { tutorialSeen = localStorage.getItem(tutorialKey) === '1'; } catch {}
 
 function updateText(element, value) {
   if (element.textContent !== value) element.textContent = value;
+}
+
+function renderScreen() {
+  const requested = location.hash.slice(1);
+  const screen = screens.has(requested) ? requested : 'kitchen';
+  screenViews.forEach(view => { view.hidden = !view.dataset.screen.split(' ').includes(screen); });
+  byId('upgrades').hidden = screen !== 'upgrades';
+  byId('shop').hidden = screen !== 'shop';
+  screenLinks.forEach(link => {
+    if (link.hash === '#' + screen) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
 }
 
 function setSprite(element, path) {
@@ -404,4 +419,6 @@ async function init() {
 }
 
 setupAudioButton(byId('sound-toggle'));
+window.addEventListener('hashchange', renderScreen);
+renderScreen();
 void init();
